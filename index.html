@@ -132,7 +132,7 @@ $("refreshJobs").onclick=loadJobs;
 $("refreshWorkers").onclick=loadWorkers;
 window.addEventListener("load",refreshSession);
 
-// Hindi / Gujarati language switch
+// Hindi / Gujarati language switch (fixed)
 const guText = {
 "लॉगआउट":"લૉગઆઉટ","🤝 कारीगर और फैक्ट्री मालिकों का अपना नेटवर्क":"🤝 કારીગરો અને ફેક્ટરી માલિકોનું પોતાનું નેટવર્ક",
 "कारीगर और फैक्ट्री मालिक — अब एक ही नेटवर्क पर":"કારીગરો અને ફેક્ટરી માલિકો — હવે એક જ નેટવર્ક પર",
@@ -160,34 +160,31 @@ const guText = {
 "जिन ऑपरेटरों ने अपनी प्रोफाइल सेव की है और नौकरी के लिए उपलब्ध हैं, वे यहाँ दिखेंगे।":"જેમણે પોતાની પ્રોફાઇલ સેવ કરી છે અને નોકરી માટે ઉપલબ્ધ છે તે ઓપરેટરો અહીં દેખાશે.",
 "ऑपरेटर लिस्ट फिर से देखें":"ઓપરેટર યાદી ફરી જુઓ","लॉगिन के बाद ऑपरेटर दिखाई देंगे।":"લૉગિન પછી ઓપરેટરો દેખાશે.",
 "सुरक्षा: पासवर्ड, OTP, Supabase Secret Key या service_role key किसी को न दें। इस पेज में केवल Project URL और Publishable Key हैं।":"સુરક્ષા: પાસવર્ડ, OTP, Supabase Secret Key અથવા service_role key કોઈને આપશો નહીં. આ પેજમાં માત્ર Project URL અને Publishable Key છે.",
-"हिन्दी":"हિન્દી","ગુજરાતી":"ગુજરાતી"
+"हिन्दी":"હિન્દી","ગુજરાતી":"ગુજરાતી"
 };
-const originalTextNodes = new WeakMap();
-function setPageLanguage(lang){
- document.documentElement.lang = lang;
- document.querySelectorAll("body *").forEach(el=>{
-   for(const attr of ["placeholder","title","aria-label"]){
-     if(el.hasAttribute(attr)){
-       const key="attr:"+attr;
-       let originals=el.dataset["orig_"+attr];
-       if(originals===undefined){el.dataset["orig_"+attr]=el.getAttribute(attr);originals=el.getAttribute(attr);}
-       const base=el.dataset["orig_"+attr];
-       el.setAttribute(attr,lang==="gu"?(guText[base]||base):base);
-     }
-   }
- });
- const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- let node;
- while(node=walker.nextNode()){
-   if(!originalTextNodes.has(node)) originalTextNodes.set(node,node.nodeValue);
-   const base=originalTextNodes.get(node).trim();
-   if(!base) continue;
-   const translated=lang==="gu"?(guText[base]||base):base;
-   if(node.nodeValue.trim()===base) node.nodeValue=node.nodeValue.replace(base,translated);
- }
+const languageSelect = document.getElementById("language");
+const savedTextNodes = new WeakMap();
+function applyLanguage(lang) {
+  document.documentElement.lang = lang;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = walker.nextNode())) {
+    if (!savedTextNodes.has(n)) savedTextNodes.set(n, n.nodeValue);
+    const original = savedTextNodes.get(n);
+    const trimmed = original.trim();
+    if (!trimmed) continue;
+    const translated = lang === "gu" ? (guText[trimmed] || trimmed) : trimmed;
+    n.nodeValue = original.replace(trimmed, translated);
+  }
+  document.querySelectorAll("[placeholder]").forEach(el => {
+    if (!el.dataset.hiPlaceholder) el.dataset.hiPlaceholder = el.getAttribute("placeholder");
+    const original = el.dataset.hiPlaceholder;
+    el.setAttribute("placeholder", lang === "gu" ? (guText[original] || original) : original);
+  });
 }
-const languageSelect=document.getElementById("language");
-languageSelect.addEventListener("change",()=>{setPageLanguage(languageSelect.value);});
-window.addEventListener("DOMContentLoaded",()=>{languageSelect.value="hi";setPageLanguage("hi");});
-
+languageSelect.addEventListener("change", function () {
+  applyLanguage(this.value);
+});
+languageSelect.value = "hi";
+applyLanguage("hi");
 </script></body></html>
