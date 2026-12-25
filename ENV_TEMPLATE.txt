@@ -1,0 +1,5 @@
+Supabase Edge Function secrets:
+RAZORPAY_KEY_ID=your_key_id
+RAZORPAY_KEY_SECRET=your_secret
+
+Never commit live secrets to GitHub.
