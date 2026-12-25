@@ -23,6 +23,7 @@ header{background:white;border-bottom:1px solid var(--line);position:sticky;top:
 <div class="role-grid">
 <button type="button" class="role-card active" id="chooseEmployer"><strong>🏭 Embroidery मालिक लॉगिन करें</strong><small>फैक्ट्री प्रोफाइल और नौकरी की वैकेंसी</small></button>
 <button type="button" class="role-card" id="chooseWorker"><strong>🧵 Embroidery Operator लॉगिन करें</strong><small>कारीगर प्रोफाइल और नौकरी की तलाश</small></button>
+<button type="button" class="role-card" id="chooseAdmin"><strong>🛡️ Admin लॉगिन</strong><small>केवल वेबसाइट प्रशासक के लिए</small></button>
 </div>
 <div class="grid" style="margin-top:14px">
 <div class="field"><label>ईमेल</label><input id="authEmail" type="email" autocomplete="email" placeholder="आपका ईमेल"></div>
@@ -53,10 +54,12 @@ function chooseRole(role){
  selectedRole=role;
  $("chooseEmployer").classList.toggle("active",role==="employer");
  $("chooseWorker").classList.toggle("active",role==="worker");
- say("authStatus",role==="employer"?"🏭 Embroidery मालिक चुने गए हैं।":"🧵 Embroidery Operator चुने गए हैं।");
+ $("chooseAdmin").classList.toggle("active",role==="admin");
+ say("authStatus",role==="employer"?"🏭 Embroidery मालिक चुने गए हैं।":role==="worker"?"🧵 Embroidery Operator चुने गए हैं।":"🛡️ Admin लॉगिन चुना गया है।");
 }
 $("chooseEmployer").onclick=()=>chooseRole("employer");
 $("chooseWorker").onclick=()=>chooseRole("worker");
+$("chooseAdmin").onclick=()=>chooseRole("admin");
 async function getUser(){const {data,error}=await sb.auth.getUser();return error?null:data.user}
 async function getRole(uid){const {data,error}=await sb.from("profiles").select("role").eq("id",uid).maybeSingle();return error?null:data?.role||null}
 function showDashboard(role){
@@ -69,10 +72,11 @@ async function showAdminIfAllowed(uid){
  const allowed=!error && !!data;
  $("adminPanel").classList.toggle("hidden",!allowed);
  if(allowed) {
-   say("adminStatus","आप Admin के रूप में लॉगिन हैं। जानकारी लोड हो रही है…");
+   $("adminPanel").scrollIntoView({behavior:"smooth",block:"start"});
+   say("adminStatus","Admin सत्यापित। Dashboard लोड हो रहा है…");
    await loadAdminDashboard();
- } else if(error) {
-   say("adminStatus","Admin जाँच में समस्या: "+error.message);
+ } else {
+   say("adminStatus",error ? "Admin जाँच में त्रुटि: "+error.message : "यह लॉगिन Admin सूची में नहीं है।");
  }
  return allowed;
 }
@@ -121,12 +125,12 @@ $("loginBtn").onclick=async()=>{
  const {error}=await sb.auth.signInWithPassword({email,password});
  if(error)return say("authStatus","लॉगिन नहीं हुआ: "+error.message);
  const u=await getUser(),role=await getRole(u.id),isAdmin=await showAdminIfAllowed(u.id);
- if(role && role!==selectedRole && !isAdmin){await sb.auth.signOut();return say("authStatus","यह अकाउंट "+(role==="worker"?"Operator":"मालिक")+" का है। सही लॉगिन बटन चुनें।");}
- if(role){showDashboard(role);say("authStatus","लॉगिन सफल।");if(role==="worker")loadJobs();if(role==="employer")loadWorkers();}
- else if(isAdmin){say("authStatus","Admin लॉगिन सफल। Admin Dashboard नीचे खुला है।");}
+ if(selectedRole==="admin" && !isAdmin){await sb.auth.signOut();return say("authStatus","यह ईमेल Admin सूची में नहीं है। Supabase admin_users में इसकी जाँच करें।");}
+ if(role && selectedRole!=="admin" && role!==selectedRole && !isAdmin){await sb.auth.signOut();return say("authStatus","यह अकाउंट "+(role==="worker"?"Operator":"मालिक")+" का है। सही लॉगिन बटन चुनें।");}
+ if(isAdmin){$("workerPanel").classList.add("hidden");$("employerPanel").classList.add("hidden");$("adminPanel").classList.remove("hidden");$("adminPanel").scrollIntoView({behavior:"smooth",block:"start"});say("authStatus","Admin लॉगिन सफल। Dashboard खुल गया है।");}
+ else if(role){showDashboard(role);say("authStatus","लॉगिन सफल।");if(role==="worker")loadJobs();if(role==="employer")loadWorkers();}
  else say("authStatus","लॉगिन सफल। अब चुनी हुई भूमिका का प्रोफाइल भरकर सेव करें।");
 };
-$("refreshAdmin").onclick=loadAdminDashboard;
 $("logoutBtn").onclick=async()=>{await sb.auth.signOut();$("adminPanel").classList.add("hidden");await refreshSession();say("authStatus","लॉगआउट हो गया।")};
 $("refreshAdmin").onclick=loadAdminDashboard;
 const formData=f=>Object.fromEntries(new FormData(f).entries());
