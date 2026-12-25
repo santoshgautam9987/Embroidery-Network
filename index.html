@@ -40,7 +40,7 @@ header{background:white;border-bottom:1px solid var(--line);position:sticky;top:
 <hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>कारीगरों की जरूरत पोस्ट करें</h2>
 <form id="jobForm" class="grid"><div class="field"><label>मशीन का प्रकार</label><select name="machine_type"><option>Multi Machine</option><option>Multi + Sequins</option><option>Multi + Sequins + Coding</option><option>Beads Machine</option><option>All Rounder</option></select></div>
 <div class="field"><label>मशीन कितने Head की है?</label><input name="head_count" type="number" min="1"></div><div class="field"><label>मशीन एरिया / साइज</label><input name="machine_area"></div><div class="field"><label>मासिक सैलरी (₹)</label><input name="monthly_salary" type="number" min="0"></div><div class="field"><label>कितने ऑपरेटर चाहिए?</label><input name="operators_needed" type="number" min="1" value="1" required></div><div class="field"><label>शहर</label><input name="city" required></div><div class="field"><label>राज्य</label><input name="state" required></div><div class="field"><label>कितना अनुभव चाहिए?</label><input name="experience_required"></div><div class="field wide"><label>काम का समय / अन्य जानकारी</label><textarea name="details"></textarea></div><div class="wide"><button class="btn primary">वैकेंसी पोस्ट करें</button></div></form><div class="status" id="jobStatus"></div><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>🧵 उपलब्ध ऑपरेटर / कारीगर</h2><p class="muted">जिन ऑपरेटरों ने अपनी प्रोफाइल सेव की है और नौकरी के लिए उपलब्ध हैं, वे यहाँ दिखेंगे।</p><button class="btn light" type="button" id="refreshWorkers">ऑपरेटर लिस्ट फिर से देखें</button><div id="workersList" class="status">लॉगिन के बाद ऑपरेटर दिखाई देंगे।</div></section>
-<div class="notice">सुरक्षा: पासवर्ड, OTP, Supabase Secret Key या service_role key किसी को न दें। इस पेज में केवल Project URL और Publishable Key हैं।</div>
+<section class="card hidden" id="adminPanel"><h2>🛡️ Admin Dashboard</h2><p class="muted">यह पैनल केवल अधिकृत Admin को दिखेगा।</p><button class="btn primary" type="button" id="refreshAdmin">डैशबोर्ड अपडेट करें</button><div class="grid"><div class="status">कुल ऑपरेटर: <b id="adminWorkerCount">—</b></div><div class="status">कुल मालिक: <b id="adminOwnerCount">—</b></div><div class="status">कुल Vacancy: <b id="adminJobCount">—</b></div><div class="status">पेमेंट रिकॉर्ड: <b id="adminPaymentCount">—</b></div></div><h3>सदस्य सूची</h3><div id="adminMembers" class="status">लोड हो रहा है…</div><h3>Vacancy सूची</h3><div id="adminJobs" class="status">लोड हो रहा है…</div><h3>पेमेंट रिकॉर्ड</h3><div id="adminPayments" class="status">लोड हो रहा है…</div><div id="adminStatus" class="status"></div></section><div class="notice">सुरक्षा: पासवर्ड, OTP, Supabase Secret Key या service_role key किसी को न दें। इस पेज में केवल Project URL और Publishable Key हैं।</div>
 </main><footer>EMBROIDERY NETWORK · Founder: Santosh Gautam</footer>
 <script>
 const SUPABASE_URL="https://dxtwfrrqpomaxboipqxl.supabase.co";
@@ -63,12 +63,41 @@ function showDashboard(role){
  $("employerPanel").classList.toggle("hidden",role!=="employer");
  $("logoutBtn").hidden=false;
 }
+async function showAdminIfAllowed(uid){
+ const {data,error}=await sb.from("admin_users").select("user_id").eq("user_id",uid).maybeSingle();
+ const allowed=!error && !!data;
+ $("adminPanel").classList.toggle("hidden",!allowed);
+ if(allowed) await loadAdminDashboard();
+ return allowed;
+}
+async function loadAdminDashboard(){
+ const [w,o,j,pay,mem,jobs,pays]=await Promise.all([
+ sb.from("profiles").select("id",{count:"exact",head:true}).eq("role","worker"),
+ sb.from("profiles").select("id",{count:"exact",head:true}).eq("role","employer"),
+ sb.from("jobs").select("id",{count:"exact",head:true}),
+ sb.from("payments").select("id",{count:"exact",head:true}),
+ sb.from("profiles").select("full_name,role,phone,city,state").limit(50),
+ sb.from("jobs").select("machine_type,city,state,monthly_salary,status").limit(30),
+ sb.from("payments").select("*").limit(30)
+ ]);
+ $("adminWorkerCount").textContent=w.error?"त्रुटि":(w.count??0);
+ $("adminOwnerCount").textContent=o.error?"त्रुटि":(o.count??0);
+ $("adminJobCount").textContent=j.error?"त्रुटि":(j.count??0);
+ $("adminPaymentCount").textContent=pay.error?"त्रुटि":(pay.count??0);
+ $("adminMembers").textContent=mem.error?mem.error.message:(mem.data||[]).map(x=>`${x.full_name||"नाम नहीं"} | ${x.role||""} | ${x.phone||""} | ${x.city||""}, ${x.state||""}`).join("\\n")||"कोई प्रोफाइल नहीं";
+ $("adminJobs").textContent=jobs.error?jobs.error.message:(jobs.data||[]).map(x=>`${x.machine_type||""} | ${x.city||""}, ${x.state||""} | ₹${x.monthly_salary??"—"} | ${x.status||""}`).join("\\n")||"कोई Vacancy नहीं";
+ $("adminPayments").textContent=pays.error?pays.error.message:(pays.data||[]).map(x=>JSON.stringify(x)).join("\\n")||"कोई पेमेंट रिकॉर्ड नहीं";
+ const errors=[w,o,j,pay,mem,jobs,pays].some(x=>x.error);
+ say("adminStatus",errors?"कुछ डेटा नहीं मिला। ऊपर त्रुटि देखें।":"Admin Dashboard अपडेट हो गया।");
+}
 async function refreshSession(){
  const u=await getUser();
  if(!u){$("logoutBtn").hidden=true;$("workerPanel").classList.add("hidden");$("employerPanel").classList.add("hidden");return}
+ const isAdmin=await showAdminIfAllowed(u.id);
  const role=await getRole(u.id);
  if(role==="worker"||role==="employer"){chooseRole(role);showDashboard(role);say("authStatus","लॉगिन सफल: "+(role==="worker"?"Embroidery Operator":"Embroidery मालिक")+" ("+u.email+")");if(role==="worker")loadJobs();if(role==="employer")loadWorkers();}
- else {say("authStatus","अकाउंट लॉगिन है, लेकिन प्रोफाइल/भूमिका अभी सेव नहीं है। उसी भूमिका का प्रोफाइल फॉर्म पूरा करें।");}
+ else if(isAdmin){say("authStatus","Admin लॉगिन सफल। Admin Dashboard नीचे खुला है।");}
+ else {say("authStatus","अकाउंट लॉगिन है, लेकिन प्रोफाइल/भूमिका अभी सेव नहीं है।");}
 }
 $("signupBtn").onclick=async()=>{
  const email=$("authEmail").value.trim(),password=$("authPassword").value;
@@ -85,12 +114,14 @@ $("loginBtn").onclick=async()=>{
  const email=$("authEmail").value.trim(),password=$("authPassword").value;
  const {error}=await sb.auth.signInWithPassword({email,password});
  if(error)return say("authStatus","लॉगिन नहीं हुआ: "+error.message);
- const u=await getUser(),role=await getRole(u.id);
- if(role && role!==selectedRole){await sb.auth.signOut();return say("authStatus","यह अकाउंट "+(role==="worker"?"Operator":"मालिक")+" का है। सही लॉगिन बटन चुनें।");}
+ const u=await getUser(),role=await getRole(u.id),isAdmin=await showAdminIfAllowed(u.id);
+ if(role && role!==selectedRole && !isAdmin){await sb.auth.signOut();return say("authStatus","यह अकाउंट "+(role==="worker"?"Operator":"मालिक")+" का है। सही लॉगिन बटन चुनें।");}
  if(role){showDashboard(role);say("authStatus","लॉगिन सफल।");if(role==="worker")loadJobs();if(role==="employer")loadWorkers();}
+ else if(isAdmin){say("authStatus","Admin लॉगिन सफल। Admin Dashboard नीचे खुला है।");}
  else say("authStatus","लॉगिन सफल। अब चुनी हुई भूमिका का प्रोफाइल भरकर सेव करें।");
 };
-$("logoutBtn").onclick=async()=>{await sb.auth.signOut();await refreshSession();say("authStatus","लॉगआउट हो गया।")};
+$("logoutBtn").onclick=async()=>{await sb.auth.signOut();$("adminPanel").classList.add("hidden");await refreshSession();say("authStatus","लॉगआउट हो गया।")};
+$("refreshAdmin").onclick=loadAdminDashboard;
 const formData=f=>Object.fromEntries(new FormData(f).entries());
 $("workerForm").onsubmit=async e=>{
  e.preventDefault();const u=await getUser();if(!u)return say("workerStatus","पहले Operator लॉगिन करें।");
