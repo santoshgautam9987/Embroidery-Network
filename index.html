@@ -34,13 +34,12 @@ header{background:white;border-bottom:1px solid var(--line);position:sticky;top:
 <div class="field"><label>पूरा नाम</label><input name="full_name" required></div><div class="field"><label>मोबाइल नंबर</label><input name="phone" type="tel" required></div><div class="field"><label>WhatsApp नंबर</label><input name="whatsapp" type="tel"></div><div class="field"><label>शहर</label><input name="city" required></div><div class="field"><label>राज्य</label><input name="state" required></div>
 <div class="field wide"><label>Embroidery का अनुभव</label><textarea name="experience_text" placeholder="अपने शब्दों में अनुभव लिखें"></textarea></div><div class="field wide"><label>मशीन कौशल (एक से अधिक चुनें)</label><div class="checks">
 <label><input type="checkbox" name="machine_skills" value="Multi Machine"> Multi Machine</label><label><input type="checkbox" name="machine_skills" value="Multi + Sequins"> Multi + Sequins</label><label><input type="checkbox" name="machine_skills" value="Multi + Sequins + Coding"> Multi + Sequins + Coding</label><label><input type="checkbox" name="machine_skills" value="Beads Machine"> Beads Machine</label><label><input type="checkbox" name="machine_skills" value="All Rounder"> All Rounder</label></div></div>
-<div class="field"><label>नौकरी की तलाश है?</label><select name="available_for_work"><option value="true">हाँ</option><option value="false">नहीं</option></select></div><div class="wide"><button class="btn primary" type="submit">कारीगर प्रोफाइल सेव करें</button></div></form><div class="status" id="workerStatus"></div></section>
+<div class="field"><label>नौकरी की तलाश है?</label><select name="available_for_work"><option value="true">हाँ</option><option value="false">नहीं</option></select></div><div class="wide"><button class="btn primary" type="submit">कारीगर प्रोफाइल सेव करें</button></div></form><div class="status" id="workerStatus"></div><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>🏭 मालिकों की नई वैकेंसी</h2><button class="btn light" type="button" id="refreshJobs">वैकेंसी फिर से देखें</button><div id="jobsList" class="status">लॉगिन के बाद वैकेंसी दिखाई देंगी।</div></section>
 <section class="card hidden" id="employerPanel"><h2>🏭 Embroidery मालिक डैशबोर्ड</h2><form id="employerForm" class="grid">
 <div class="field"><label>फैक्ट्री का नाम</label><input name="factory_name" required></div><div class="field"><label>मालिक का नाम</label><input name="full_name" required></div><div class="field"><label>मोबाइल नंबर</label><input name="phone" type="tel" required></div><div class="field"><label>WhatsApp नंबर</label><input name="whatsapp" type="tel"></div><div class="field"><label>शहर</label><input name="city" required></div><div class="field"><label>राज्य</label><input name="state" required></div><div class="field wide"><label>फैक्ट्री का पूरा पता</label><textarea name="factory_address"></textarea></div><div class="wide"><button class="btn primary">मालिक प्रोफाइल सेव करें</button></div></form><div class="status" id="employerStatus"></div>
 <hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>कारीगरों की जरूरत पोस्ट करें</h2>
 <form id="jobForm" class="grid"><div class="field"><label>मशीन का प्रकार</label><select name="machine_type"><option>Multi Machine</option><option>Multi + Sequins</option><option>Multi + Sequins + Coding</option><option>Beads Machine</option><option>All Rounder</option></select></div>
-<div class="field"><label>मशीन कितने Head की है?</label><input name="head_count" type="number" min="1"></div><div class="field"><label>मशीन एरिया / साइज</label><input name="machine_area"></div><div class="field"><label>मासिक सैलरी (₹)</label><input name="monthly_salary" type="number" min="0"></div><div class="field"><label>कितने ऑपरेटर चाहिए?</label><input name="operators_needed" type="number" min="1" value="1" required></div><div class="field"><label>शहर</label><input name="city" required></div><div class="field"><label>राज्य</label><input name="state" required></div><div class="field"><label>कितना अनुभव चाहिए?</label><input name="experience_required"></div><div class="field wide"><label>काम का समय / अन्य जानकारी</label><textarea name="details"></textarea></div><div class="wide"><button class="btn primary">वैकेंसी पोस्ट करें</button></div></form><div class="status" id="jobStatus"></div></section>
-<section class="card" id="jobs"><h2>खुली वैकेंसी</h2><button class="btn light" id="refreshJobs">वैकेंसी फिर से देखें</button><div id="jobsList" class="status">वैकेंसी देखने के लिए लॉगिन करें।</div></section>
+<div class="field"><label>मशीन कितने Head की है?</label><input name="head_count" type="number" min="1"></div><div class="field"><label>मशीन एरिया / साइज</label><input name="machine_area"></div><div class="field"><label>मासिक सैलरी (₹)</label><input name="monthly_salary" type="number" min="0"></div><div class="field"><label>कितने ऑपरेटर चाहिए?</label><input name="operators_needed" type="number" min="1" value="1" required></div><div class="field"><label>शहर</label><input name="city" required></div><div class="field"><label>राज्य</label><input name="state" required></div><div class="field"><label>कितना अनुभव चाहिए?</label><input name="experience_required"></div><div class="field wide"><label>काम का समय / अन्य जानकारी</label><textarea name="details"></textarea></div><div class="wide"><button class="btn primary">वैकेंसी पोस्ट करें</button></div></form><div class="status" id="jobStatus"></div><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>🧵 उपलब्ध ऑपरेटर / कारीगर</h2><p class="muted">जिन ऑपरेटरों ने अपनी प्रोफाइल सेव की है और नौकरी के लिए उपलब्ध हैं, वे यहाँ दिखेंगे।</p><button class="btn light" type="button" id="refreshWorkers">ऑपरेटर लिस्ट फिर से देखें</button><div id="workersList" class="status">लॉगिन के बाद ऑपरेटर दिखाई देंगे।</div></section>
 <div class="notice">सुरक्षा: पासवर्ड, OTP, Supabase Secret Key या service_role key किसी को न दें। इस पेज में केवल Project URL और Publishable Key हैं।</div>
 </main><footer>EMBROIDERY NETWORK · Founder: Santosh Gautam</footer>
 <script>
@@ -68,7 +67,7 @@ async function refreshSession(){
  const u=await getUser();
  if(!u){$("logoutBtn").hidden=true;$("workerPanel").classList.add("hidden");$("employerPanel").classList.add("hidden");return}
  const role=await getRole(u.id);
- if(role==="worker"||role==="employer"){chooseRole(role);showDashboard(role);say("authStatus","लॉगिन सफल: "+(role==="worker"?"Embroidery Operator":"Embroidery मालिक")+" ("+u.email+")");}
+ if(role==="worker"||role==="employer"){chooseRole(role);showDashboard(role);say("authStatus","लॉगिन सफल: "+(role==="worker"?"Embroidery Operator":"Embroidery मालिक")+" ("+u.email+")");if(role==="worker")loadJobs();if(role==="employer")loadWorkers();}
  else {say("authStatus","अकाउंट लॉगिन है, लेकिन प्रोफाइल/भूमिका अभी सेव नहीं है। उसी भूमिका का प्रोफाइल फॉर्म पूरा करें।");}
 }
 $("signupBtn").onclick=async()=>{
@@ -88,7 +87,7 @@ $("loginBtn").onclick=async()=>{
  if(error)return say("authStatus","लॉगिन नहीं हुआ: "+error.message);
  const u=await getUser(),role=await getRole(u.id);
  if(role && role!==selectedRole){await sb.auth.signOut();return say("authStatus","यह अकाउंट "+(role==="worker"?"Operator":"मालिक")+" का है। सही लॉगिन बटन चुनें।");}
- if(role){showDashboard(role);say("authStatus","लॉगिन सफल।");}
+ if(role){showDashboard(role);say("authStatus","लॉगिन सफल।");if(role==="worker")loadJobs();if(role==="employer")loadWorkers();}
  else say("authStatus","लॉगिन सफल। अब चुनी हुई भूमिका का प्रोफाइल भरकर सेव करें।");
 };
 $("logoutBtn").onclick=async()=>{await sb.auth.signOut();await refreshSession();say("authStatus","लॉगआउट हो गया।")};
@@ -98,14 +97,14 @@ $("workerForm").onsubmit=async e=>{
  const f=e.currentTarget,d=formData(f),skills=[...f.querySelectorAll('[name=machine_skills]:checked')].map(x=>x.value);
  const {error}=await sb.from("profiles").upsert({id:u.id,role:"worker",full_name:d.full_name,phone:d.phone,whatsapp:d.whatsapp||null,city:d.city,state:d.state,experience_text:d.experience_text||"",machine_skills:skills,available_for_work:d.available_for_work==="true"},{onConflict:"id"});
  say("workerStatus",error?"सेव नहीं हुआ: "+error.message:"कारीगर प्रोफाइल सफलतापूर्वक सेव हो गई।");
- if(!error){chooseRole("worker");showDashboard("worker");}
+ if(!error){chooseRole("worker");showDashboard("worker");loadJobs();}
 };
 $("employerForm").onsubmit=async e=>{
  e.preventDefault();const u=await getUser();if(!u)return say("employerStatus","पहले मालिक लॉगिन करें।");
  const d=formData(e.currentTarget);
  const {error}=await sb.from("profiles").upsert({id:u.id,role:"employer",factory_name:d.factory_name,full_name:d.full_name,phone:d.phone,whatsapp:d.whatsapp||null,city:d.city,state:d.state,factory_address:d.factory_address||""},{onConflict:"id"});
  say("employerStatus",error?"सेव नहीं हुआ: "+error.message:"फैक्ट्री मालिक प्रोफाइल सफलतापूर्वक सेव हो गई।");
- if(!error){chooseRole("employer");showDashboard("employer");}
+ if(!error){chooseRole("employer");showDashboard("employer");loadWorkers();}
 };
 $("jobForm").onsubmit=async e=>{
  e.preventDefault();const u=await getUser();if(!u)return say("jobStatus","पहले मालिक लॉगिन करें।");
@@ -116,11 +115,20 @@ $("jobForm").onsubmit=async e=>{
 };
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function loadJobs(){
- const u=await getUser();if(!u)return say("jobsList","वैकेंसी देखने के लिए लॉगिन करें।");
+ const u=await getUser();if(!u)return say("jobsList","वैकेंसी देखने के लिए पहले Operator लॉगिन करें।");
+ const role=await getRole(u.id);if(role!=="worker")return say("jobsList","वैकेंसी केवल Operator डैशबोर्ड में दिखाई जाती हैं।");
  const {data,error}=await sb.from("jobs").select("machine_type,head_count,machine_area,monthly_salary,operators_needed,city,state,experience_required,details").eq("status","open").order("created_at",{ascending:false}).limit(50);
- if(error)return say("jobsList","वैकेंसी नहीं मिली: "+error.message);
+ if(error)return say("jobsList","वैकेंसी नहीं मिली: "+error.message+" (Supabase की jobs SELECT policy जाँचनी होगी)");
  $("jobsList").innerHTML=data.length?data.map(j=>`<article style="background:white;border:1px solid #e3ece9;border-radius:12px;padding:12px;margin:9px 0"><b>${esc(j.machine_type)}</b><br>स्थान: ${esc(j.city)}, ${esc(j.state)}<br>सैलरी: ${j.monthly_salary==null?"बताई नहीं":"₹"+j.monthly_salary+" / महीना"} · ऑपरेटर: ${j.operators_needed}<br>Head: ${j.head_count??"—"} · साइज: ${esc(j.machine_area||"—")}<br>अनुभव: ${esc(j.experience_required||"बताया नहीं")}<br>${esc(j.details||"")}</article>`).join(""):"अभी कोई वैकेंसी पोस्ट नहीं हुई है।";
 }
+async function loadWorkers(){
+ const u=await getUser();if(!u)return say("workersList","ऑपरेटर देखने के लिए पहले मालिक लॉगिन करें।");
+ const role=await getRole(u.id);if(role!=="employer")return say("workersList","ऑपरेटर लिस्ट केवल मालिक डैशबोर्ड में दिखाई जाती है।");
+ const {data,error}=await sb.from("profiles").select("full_name,phone,whatsapp,city,state,experience_text,machine_skills,available_for_work").eq("role","worker").eq("available_for_work",true).order("full_name",{ascending:true}).limit(100);
+ if(error)return say("workersList","ऑपरेटर लिस्ट नहीं मिली: "+error.message+" (Supabase की profiles SELECT policy जाँचनी होगी)");
+ $("workersList").innerHTML=data.length?data.map(w=>`<article style="background:white;border:1px solid #e3ece9;border-radius:12px;padding:12px;margin:9px 0"><b>${esc(w.full_name||"नाम नहीं दिया")}</b><br>स्थान: ${esc(w.city)}, ${esc(w.state)}<br>मशीन: ${esc(Array.isArray(w.machine_skills)?w.machine_skills.join(", "):"जानकारी नहीं")}<br>अनुभव: ${esc(w.experience_text||"नहीं बताया")}<br>मोबाइल: ${esc(w.phone||"नहीं दिया")} · WhatsApp: ${esc(w.whatsapp||"नहीं दिया")}</article>`).join(""):"अभी कोई उपलब्ध ऑपरेटर प्रोफाइल नहीं मिली।";
+}
 $("refreshJobs").onclick=loadJobs;
+$("refreshWorkers").onclick=loadWorkers;
 window.addEventListener("load",refreshSession);
 </script></body></html>
